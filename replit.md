@@ -1,36 +1,28 @@
-# [Project name]
+# Telegram Bot
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A Python Telegram bot that responds to commands and echoes messages back to users.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Workflow `Telegram Bot` runs the bot automatically via `python3 telegram-bot/bot.py`
+- Required secret: `TELEGRAM_TOKEN` — your bot token from @BotFather
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Python 3.11
+- python-telegram-bot==20.7
+- requests==2.31.0
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
-
-## Architecture decisions
-
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- `telegram-bot/bot.py` — main bot logic
+- `telegram-bot/requirements.txt` — Python dependencies
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- `/start` — greets the user with "Привет! Я твой бот"
+- `/clear` — clears the user's session data
+- Any other text — echoed back to the user
 
 ## User preferences
 
@@ -38,8 +30,5 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Packages are managed via `uv` in `.pythonlibs/`; do not use `pip install` directly
+- Use `installLanguagePackages` to add new Python packages
