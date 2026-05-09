@@ -10,31 +10,34 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-CLAUDE_API_URL = "https://api.anthropic.com/v1/messages"
-CLAUDE_MODEL = "claude-sonnet-4-20250514"
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODEL = "llama-3.3-70b-versatile"
 
 
-def ask_claude(history: list[dict]) -> str:
-    api_key = os.environ.get("CLAUDE_API_KEY")
+def ask_groq(history: list[dict]) -> str:
+    api_key = os.environ.get("GROQ_API_KEY")
     if not api_key:
-        raise ValueError("CLAUDE_API_KEY environment variable is not set")
+        raise ValueError("GROQ_API_KEY environment variable is not set")
 
     response = requests.post(
-        CLAUDE_API_URL,
+        GROQ_API_URL,
         headers={
-            "x-api-key": api_key,
-            "anthropic-version": "2023-06-01",
-            "content-type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
         },
         json={
-            "model": CLAUDE_MODEL,
-            "max_tokens": 1024,
+            "model": GROQ_MODEL,
             "messages": history,
+            "max_tokens": 1024,
         },
         timeout=30,
     )
-    response.raise_for_status()
-    return response.json()["content"][0]["text"]
+
+    if not response.ok:
+        logger.error("Groq API error %s: %s", response.status_code, response.text)
+        response.raise_for_status()
+
+    return response.json()["choices"][0]["message"]["content"]
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -54,14 +57,14 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     history.append({"role": "user", "content": user_text})
 
     try:
-        reply = ask_claude(history)
+        reply = ask_groq(history)
         history.append({"role": "assistant", "content": reply})
         await update.message.reply_text(reply)
     except requests.HTTPError as e:
         body = e.response.text if e.response is not None else "no response body"
-        logger.error("Claude API HTTP error %s: %s", e.response.status_code if e.response is not None else "?", body)
+        logger.error("Groq API HTTP error %s: %s", e.response.status_code if e.response is not None else "?", body)
         history.pop()
-        await update.message.reply_text("Ошибка при обращении к Claude. Попробуй ещё раз.")
+        await update.message.reply_text("Ошибка при обращении к Groq. Попробуй ещё раз.")
     except Exception as e:
         logger.error("Unexpected error (%s): %s", type(e).__name__, e, exc_info=True)
         history.pop()
