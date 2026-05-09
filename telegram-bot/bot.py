@@ -58,11 +58,12 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         history.append({"role": "assistant", "content": reply})
         await update.message.reply_text(reply)
     except requests.HTTPError as e:
-        logger.error("Claude API HTTP error: %s", e)
+        body = e.response.text if e.response is not None else "no response body"
+        logger.error("Claude API HTTP error %s: %s", e.response.status_code if e.response is not None else "?", body)
         history.pop()
         await update.message.reply_text("Ошибка при обращении к Claude. Попробуй ещё раз.")
     except Exception as e:
-        logger.error("Unexpected error: %s", e)
+        logger.error("Unexpected error (%s): %s", type(e).__name__, e, exc_info=True)
         history.pop()
         await update.message.reply_text("Что-то пошло не так. Попробуй ещё раз.")
 
